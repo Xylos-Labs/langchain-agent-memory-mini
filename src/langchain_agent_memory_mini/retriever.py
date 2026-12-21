@@ -20,9 +20,13 @@ class AgentMemoryRetriever(BaseRetriever):
 
     def _get_relevant_documents(self, query: str, **kwargs: Any) -> list[Document]:
         memory = Memory(Path(self.store) if self.store else None)
-        notes = memory.recall(
-            query, limit=self.limit, semantic=self.semantic, graph=self.graph
-        )
+        try:
+            notes = memory.recall(
+                query, limit=self.limit, semantic=self.semantic, graph=self.graph
+            )
+        except TypeError:
+            # agent-memory-mini before graph support (<=0.8.0)
+            notes = memory.recall(query, limit=self.limit, semantic=self.semantic)
         return [
             Document(
                 page_content=note.get("text", ""),
