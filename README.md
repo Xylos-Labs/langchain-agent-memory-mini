@@ -34,4 +34,4 @@ docs = retriever.invoke("login policy")
 Recall is BM25 or TF-IDF semantic, computed locally. Set
 `graph=True` to expand results with memory-graph neighbours.
 
-MIT licensed. Built by Xylos Labs.
+MIT licensed. Created by Umesh Tharuka Malaviarachchi at Xylos Labs.
