@@ -48,7 +48,7 @@ class AgentMemoryChatMessageHistory(BaseChatMessageHistory):
         )
 
     def clear(self) -> None:
-        # Notes are append-only by design; clearing is a no-op marker
-        # kept for interface compatibility. Start a new session_id
-        # for a fresh history.
-        return None
+        # Delete only this session's langchain-chat notes; other
+        # notes in the shared store stay untouched.
+        for record in self._memory.list(session=self.session_id, tag=_TAG):
+            self._memory.delete(record["id"])
