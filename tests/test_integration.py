@@ -25,3 +25,20 @@ def test_retriever_recall(tmp_path):
     docs = AgentMemoryRetriever(store=str(store)).invoke("login")
     assert docs and "login" in docs[0].page_content
     assert docs[0].metadata["tags"] == ["auth"]
+
+
+def test_clear_deletes_only_own_session_chat_notes(tmp_path):
+    from agent_memory import Memory
+
+    store = tmp_path / "memory.jsonl"
+    history = AgentMemoryChatMessageHistory("s1", store=store)
+    history.add_message(HumanMessage(content="hello"))
+    Memory(store, session="s1").remember("cli note", session="s1")
+    AgentMemoryChatMessageHistory("s2", store=store).add_message(
+        HumanMessage(content="other session")
+    )
+    history.clear()
+    assert history.messages == []
+    remaining = Memory(store).list()
+    assert [r["text"] for r in remaining if "cli note" in r["text"]]
+    assert AgentMemoryChatMessageHistory("s2", store=store).messages
